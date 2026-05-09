@@ -1,0 +1,5 @@
+fastapi 
+uvicorn 
+SpeechRecognition 
+gtts 
+python-multipart 

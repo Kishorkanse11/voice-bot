@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🤖 Hindi+Telugu Voice Bot | Interactive Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .language-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message .message-bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .timestamp {
+            font-size: 0.7rem;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .record-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .record-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .record-button.recording {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .transcript-container {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .transcript-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .transcript-text {
+            font-size: 0.9rem;
+            color: #333;
+            word-wrap: break-word;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 10px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .control-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .status {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 0;
+                border-radius: 10px;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎙️ Hindi+Telugu Voice Bot</h1>
+            <p>बोलें हिंदी | మాట్లాడండి తెలుగు</p>
+            <div class="language-badge">
+                🇮🇳 Hindi + తెలుగు | Mixed Language Support
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message bot-message">
+                <div class="message-bubble">
+                    Namaste! Main aapki madad ke liye hoon. मैं आपकी मदद के लिए हूँ।<br>
+                    <small>🎤 Mic button दबाएं और बोलें</small>
+                    <div class="timestamp">Just now</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <button class="record-button" id="recordBtn">
+                🎤 Start Recording
+            </button>
+
+            <div class="transcript-container">
+                <div class="transcript-label">📝 Live Transcript:</div>
+                <div class="transcript-text" id="transcriptText">
+                    Press the microphone and speak...
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" id="clearChatBtn">
+                    🗑️ Clear Chat
+                </button>
+                <button class="control-btn" id="downloadLogsBtn">
+                    📥 Download Logs
+                </button>
+            </div>
+
+            <div class="status" id="status">
+                ✅ Ready to assist
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        let currentAudio = null;
+
+        const recordBtn = document.getElementById('recordBtn');
+        const transcriptText = document.getElementById('transcriptText');
+        const chatContainer = document.getElementById('chatContainer');
+        const statusDiv = document.getElementById('status');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const downloadLogsBtn = document.getElementById('downloadLogsBtn');
+
+        
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerHTML = `${text}<div class="timestamp">${new Date().toLocaleTimeString()}</div>`;
+            
+            messageDiv.appendChild(bubble);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+    
+        function updateStatus(message, isError = false) {
+            statusDiv.innerHTML = message;
+            statusDiv.style.color = isError ? '#f5576c' : '#666';
+            setTimeout(() => {
+                if (!isError) statusDiv.style.color = '#666';
+            }, 3000);
+        }
+
+    
+        async function playResponse(text) {
+            try {
+                const response = await fetch('/tts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                
+                if (response.ok) {
+                    const audioBlob = await response.blob();
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    
+                    if (currentAudio) {
+                        currentAudio.pause();
+                        currentAudio = null;
+                    }
+                    
+                    currentAudio = new Audio(audioUrl);
+                    currentAudio.play();
+                    
+                    currentAudio.onended = () => {
+                        URL.revokeObjectURL(audioUrl);
+                    };
+                }
+            } catch (error) {
+                console.error('TTS Error:', error);
+                updateStatus('❌ Voice output failed', true);
+            }
+        }
+
+        
+        async function sendToChat(userText) {
+            try {
+                addMessage(userText, true);
+                transcriptText.textContent = userText;
+                
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: userText })
+                });
+                
+                const data = await response.json();
+                addMessage(data.bot, false);
+                await playResponse(data.bot);
+                updateStatus('✅ Response received');
+                
+            } catch (error) {
+                console.error('Chat Error:', error);
+                updateStatus('❌ Failed to get response', true);
+            }
+        }
+
+        
+        async function sendAudioToSTT(audioBlob) {
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'recording.wav');
+            
+            try {
+                updateStatus('🔄 Converting speech to text...');
+                const response = await fetch('/stt', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.text && data.text.trim()) {
+                        updateStatus('✅ Speech recognized!');
+                        await sendToChat(data.text);
+                    } else {
+                        updateStatus('❌ Could not understand. Please speak clearly.', true);
+                        transcriptText.textContent = "Could not understand. Please try again.";
+                    }
+                } else {
+                    updateStatus('❌ Speech recognition failed', true);
+                }
+            } catch (error) {
+                console.error('STT Error:', error);
+                updateStatus('❌ Error processing speech', true);
+            }
+        }
+
+        
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+                
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    await sendAudioToSTT(audioBlob);
+                
+                    
+                    stream.getTracks().forEach(track => track.stop());
+                };
+                
+                mediaRecorder.start();
+                isRecording = true;
+                recordBtn.innerHTML = '⏹️ Stop Recording';
+                recordBtn.classList.add('recording');
+                transcriptText.textContent = "Recording... speak now";
+                updateStatus('🔴 Recording... speak in Hindi or Telugu');
+                
+            } catch (error) {
+                console.error('Microphone error:', error);
+                updateStatus('❌ Microphone access denied', true);
+            }
+        }
+        
+        
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.innerHTML = '🎤 Start Recording';
+                recordBtn.classList.remove('recording');
+                updateStatus('✅ Processing your speech...');
+            }
+        }
+        
+
+        recordBtn.onclick = () => {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        };
+        
+        
+        clearChatBtn.onclick = () => {
+            chatContainer.innerHTML = '';
+            addMessage("Chat cleared! How can I help you?", false);
+            updateStatus('✅ Chat history cleared');
+        };
+    
+        downloadLogsBtn.onclick = async () => {
+            try {
+                const response = await fetch('/download_logs');
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'conversation_logs.txt';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    updateStatus('✅ Logs downloaded');
+                }
+            } catch (error) {
+                updateStatus('❌ Failed to download logs', true);
+            }
+        };
+        
+        const observer = new MutationObserver(() => {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        });
+        observer.observe(chatContainer, { childList: true, subtree: true });
+    </script>
+</body>
+</html>
